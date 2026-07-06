@@ -25,6 +25,10 @@ export default async function CalendarPage() {
 
   const daysSerialized = days.map(d => d.toISOString());
 
+  const romanticBookings = activeBookingsSerialized.filter(b => b.houseId === '3');
+  console.log('--- PAGE.TSX RENDER: Romantic Bookings Count:', romanticBookings.length);
+  romanticBookings.forEach(b => console.log('Booking:', b.start, b.summary));
+
   return (
     <CalendarClient 
        activeBookings={activeBookingsSerialized}

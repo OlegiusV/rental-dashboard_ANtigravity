@@ -226,8 +226,8 @@ export async function fetchMergedBookings(): Promise<BookingEvent[]> {
       if (fetchedHouseFeeds.has(feedKey)) {
         const hasMatchingIcal = icalEvents.some(icalEv => 
           icalEv.houseId === mdEvent.houseId &&
-          isSameDay(icalEv.start, mdEvent.start) &&
-          isSameDay(icalEv.end, mdEvent.end)
+          icalEv.start < mdEvent.end &&
+          icalEv.end > mdEvent.start
         );
         
         if (!hasMatchingIcal) {
@@ -239,18 +239,34 @@ export async function fetchMergedBookings(): Promise<BookingEvent[]> {
     allEvents.push(mdEvent);
   }
 
-  // 2. Process iCal events
+  // 2. Process iCal events (Subtract Markdown events from iCal events)
   for (const icalEv of icalEvents) {
     if (icalEv.start.getFullYear() > 2026) continue;
     
-    const alreadyAdded = allEvents.some(mdEv => 
-      mdEv.houseId === icalEv.houseId &&
-      isSameDay(mdEv.start, icalEv.start) &&
-      isSameDay(mdEv.end, icalEv.end)
-    );
+    let currentSegments = [icalEv];
     
-    if (!alreadyAdded) {
-      allEvents.push(icalEv);
+    for (const mdEv of allEvents) {
+      if (mdEv.houseId !== icalEv.houseId) continue;
+      
+      const nextSegments: BookingEvent[] = [];
+      for (const seg of currentSegments) {
+        if (seg.start < mdEv.end && seg.end > mdEv.start) {
+          // Overlap! Split segment.
+          if (seg.start < mdEv.start) {
+            nextSegments.push({ ...seg, end: mdEv.start, id: seg.id + '-pre' });
+          }
+          if (seg.end > mdEv.end) {
+            nextSegments.push({ ...seg, start: mdEv.end, id: seg.id + '-post' });
+          }
+        } else {
+          nextSegments.push(seg);
+        }
+      }
+      currentSegments = nextSegments;
+    }
+    
+    for (const seg of currentSegments) {
+      allEvents.push(seg);
     }
   }
 

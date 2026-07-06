@@ -2,6 +2,7 @@
 
 import { useState, useRef, useEffect } from 'react';
 import { format, isToday, differenceInCalendarDays, addDays } from 'date-fns';
+import { ru } from 'date-fns/locale';
 
 interface HouseData {
   id: string;
@@ -144,7 +145,8 @@ export default function CalendarClient({ activeBookings, daysStr, housesData, ce
                     top: 0,
                     zIndex: 30
                   }}>
-                    <div style={{ color: isTodayDate ? '#fff' : 'var(--text-secondary)' }}>{format(day, 'MMM')}</div>
+                    <div style={{ color: isTodayDate ? '#fff' : 'var(--text-secondary)', fontSize: '0.75rem', marginBottom: '2px', fontWeight: 500, textTransform: 'capitalize' }}>{format(day, 'EEEEEE', { locale: ru })}</div>
+                    <div style={{ color: isTodayDate ? '#fff' : 'var(--text-secondary)', textTransform: 'capitalize' }}>{format(day, 'MMM', { locale: ru })}</div>
                     <div style={{ color: isTodayDate ? '#fff' : '#fff', fontWeight: 600, fontSize: isTodayDate ? '1.1rem' : '1rem' }}>{format(day, 'd')}</div>
                     {isTodayDate && <div style={{ fontSize: '0.6rem', color: 'var(--success)', marginTop: '2px', fontWeight: 700 }}>СЕГОДНЯ</div>}
                   </th>
@@ -192,7 +194,7 @@ export default function CalendarClient({ activeBookings, daysStr, housesData, ce
                                         position: 'absolute',
                                         top: 'var(--cal-booking-top)',
                                         left: `calc(${offsetDays} * var(--cal-cell-width) + (var(--cal-cell-width) / 2))`,
-                                        width: `calc(${duration} * var(--cal-cell-width))`,
+                                        width: `calc(${duration} * var(--cal-cell-width) - 4px)`,
                                         height: 'var(--cal-booking-height)',
                                         background: b.color,
                                         borderRadius: '8px',
