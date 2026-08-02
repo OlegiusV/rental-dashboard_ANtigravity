@@ -14,8 +14,8 @@ export interface HouseConfig {
 export const houses: HouseConfig[] = [
   {
     id: '1',
-    name: 'Retreat by the Falls',
-    shortName: 'Retreat by the Falls',
+    name: 'Отта Водопад',
+    shortName: 'Отта Водопад',
     icalUrls: [
       {
         platform: 'Booking',
@@ -34,8 +34,8 @@ export const houses: HouseConfig[] = [
   },
   {
     id: '2',
-    name: 'Retreat by the Falls & Riverside Sauna',
-    shortName: 'Sauna Retreat',
+    name: 'Отта Ручей',
+    shortName: 'Отта Ручей',
     icalUrls: [
       {
         platform: 'Booking',
@@ -53,26 +53,6 @@ export const houses: HouseConfig[] = [
     color: '#60a5fa', // Blue
   },
   {
-    id: '3',
-    name: 'Romantic Getaway: Hot Tub, Cinema & View',
-    shortName: 'Romantic Getaway',
-    icalUrls: [
-      {
-        platform: 'Booking',
-        url: 'https://ical.booking.com/v1/export?t=fdba4463-7bdb-47aa-a94b-d3f4ff5ce58b',
-      },
-      {
-        platform: 'Campanyon',
-        url: 'https://service.campanyon.com/api/public/campspace/ics/bzqnuuhmhvqvboslzgfnhnfhscecajlndzmxrumjhalhjuoeahbsifujpfnzgonl/cal.ics',
-      },
-      {
-        platform: 'Airbnb',
-        url: 'https://www.airbnb.no/calendar/ical/1605106899418833124.ics?t=3e6ff6ab2c8541a9845e187f87f38115',
-      }
-    ],
-    color: '#f472b6', // Pink
-  },
-  {
     id: '4',
     name: 'Royal Park Apartment Oslo City Center',
     shortName: 'Royal Park Apartment',
@@ -86,8 +66,8 @@ export const houses: HouseConfig[] = [
   },
   {
     id: '5',
-    name: 'Mountain & Lake Haven / Scenic Norway',
-    shortName: 'Mountain & Lake Haven',
+    name: 'Эспа Основной дом',
+    shortName: 'Эспа Основной дом',
     icalUrls: [
       {
         platform: 'Booking',
@@ -106,8 +86,8 @@ export const houses: HouseConfig[] = [
   },
   {
     id: '6',
-    name: 'The Cubist Retreat',
-    shortName: 'The Cubist Retreat',
+    name: 'Кубик-рубик',
+    shortName: 'Кубик-рубик',
     icalUrls: [
       {
         platform: 'Booking',
@@ -123,5 +103,25 @@ export const houses: HouseConfig[] = [
       }
     ],
     color: '#f87171', // Red
+  },
+  {
+    id: '3',
+    name: 'Пряничный дом',
+    shortName: 'Пряничный дом',
+    icalUrls: [
+      {
+        platform: 'Booking',
+        url: 'https://ical.booking.com/v1/export?t=fdba4463-7bdb-47aa-a94b-d3f4ff5ce58b',
+      },
+      {
+        platform: 'Campanyon',
+        url: 'https://service.campanyon.com/api/public/campspace/ics/bzqnuuhmhvqvboslzgfnhnfhscecajlndzmxrumjhalhjuoeahbsifujpfnzgonl/cal.ics',
+      },
+      {
+        platform: 'Airbnb',
+        url: 'https://www.airbnb.no/calendar/ical/1605106899418833124.ics?t=3e6ff6ab2c8541a9845e187f87f38115',
+      }
+    ],
+    color: '#f472b6', // Pink
   }
 ];
