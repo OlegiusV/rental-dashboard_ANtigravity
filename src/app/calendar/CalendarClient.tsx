@@ -212,8 +212,6 @@ export default function CalendarClient({ activeBookings, daysStr, housesData, ce
                                        onClick={() => setSelectedBooking(b)}
                                    >
                                       <div style={{ 
-                                          position: 'sticky', 
-                                          left: '0px', 
                                           padding: '0 12px',
                                           minWidth: '0' 
                                       }}>
