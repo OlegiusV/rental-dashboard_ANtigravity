@@ -47,11 +47,11 @@ export default function RootLayout({
             </div>
 
             <nav className="sidebar-nav">
-              <Link href="/" className="nav-link active">
+              <Link href="/dashboard" className="nav-link">
                 <LayoutDashboard size={20} />
                 <span>Дашборд</span>
               </Link>
-              <Link href="/calendar" className="nav-link">
+              <Link href="/" className="nav-link active">
                 <CalendarIcon size={20} />
                 <span>Календарь</span>
               </Link>
