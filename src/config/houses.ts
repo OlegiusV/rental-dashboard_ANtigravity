@@ -54,8 +54,8 @@ export const houses: HouseConfig[] = [
   },
   {
     id: '4',
-    name: 'Royal Park Apartment Oslo City Center',
-    shortName: 'Royal Park Apartment',
+    name: 'Осло-квартира',
+    shortName: 'Осло-квартира',
     icalUrls: [
       {
         platform: 'Booking',
