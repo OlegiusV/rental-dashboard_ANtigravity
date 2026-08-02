@@ -4,6 +4,7 @@ import { addDays, eachDayOfInterval } from 'date-fns';
 import CalendarClient from './CalendarClient';
 
 export const dynamic = 'force-dynamic';
+export const revalidate = 0;
 
 export default async function CalendarPage() {
   const allBookings = await fetchMergedBookings();
