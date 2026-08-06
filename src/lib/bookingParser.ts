@@ -181,11 +181,21 @@ export async function fetchMergedBookings(): Promise<BookingEvent[]> {
             
             const durationDays = (end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24);
             
-            // "Airbnb (Not available)" is a manual block on Airbnb. 
-            // We do NOT filter "closed - not available" because Booking.com uses it for actual bookings.
-            const isManualBlock = rawSummaryLower === 'airbnb (not available)' || rawSummaryLower.includes('block');
-            
-            const isBlock = durationDays > 21 || isManualBlock;
+            // Filter manual blocks and cancellations
+            const isManualBlock = 
+              rawSummaryLower === 'airbnb (not available)' || 
+              rawSummaryLower.includes('block') ||
+              rawSummaryLower.includes('заблокирован') ||
+              (rawSummaryLower.includes('not available') && !feed.platform.toLowerCase().includes('booking')) ||
+              (rawSummaryLower.trim() === 'reserved' && feed.platform.toLowerCase().includes('campanyon'));
+              
+            const isCancelled = 
+              (event.status && typeof event.status === 'string' && event.status.toUpperCase() === 'CANCELLED') ||
+              rawSummaryLower.includes('cancelled') || 
+              rawSummaryLower.includes('canceled') ||
+              rawSummaryLower.includes('отменен');
+
+            const isBlock = durationDays > 21 || isManualBlock || isCancelled;
             
             if (!isBlock) {
               icalEvents.push({
@@ -221,14 +231,17 @@ export async function fetchMergedBookings(): Promise<BookingEvent[]> {
 
     const isPlatform = ['booking', 'airbnb', 'campanyon'].some(p => mdEvent.platform.toLowerCase().includes(p));
     
-    if (isPlatform && mdEvent.start >= today) {
+    if (isPlatform) {
       const feedKey = `${mdEvent.houseId}-${mdEvent.platform.toLowerCase()}`;
       if (fetchedHouseFeeds.has(feedKey)) {
-        const hasMatchingIcal = icalEvents.some(icalEv => 
-          icalEv.houseId === mdEvent.houseId &&
-          icalEv.start < mdEvent.end &&
-          icalEv.end > mdEvent.start
-        );
+        const mdStartStr = new Date(mdEvent.start).setHours(0,0,0,0);
+        const mdEndStr = new Date(mdEvent.end).setHours(0,0,0,0);
+        
+        const hasMatchingIcal = icalEvents.some(icalEv => {
+          const icStartStr = new Date(icalEv.start).setHours(0,0,0,0);
+          const icEndStr = new Date(icalEv.end).setHours(0,0,0,0);
+          return icalEv.houseId === mdEvent.houseId && icStartStr < mdEndStr && icEndStr > mdStartStr;
+        });
         
         if (!hasMatchingIcal) {
           continue; // Drop canceled markdown event
@@ -250,12 +263,17 @@ export async function fetchMergedBookings(): Promise<BookingEvent[]> {
       
       const nextSegments: BookingEvent[] = [];
       for (const seg of currentSegments) {
-        if (seg.start < mdEv.end && seg.end > mdEv.start) {
+        const segStartStr = new Date(seg.start).setHours(0,0,0,0);
+        const segEndStr = new Date(seg.end).setHours(0,0,0,0);
+        const mdStartStr = new Date(mdEv.start).setHours(0,0,0,0);
+        const mdEndStr = new Date(mdEv.end).setHours(0,0,0,0);
+
+        if (segStartStr < mdEndStr && segEndStr > mdStartStr) {
           // Overlap! Split segment.
-          if (seg.start < mdEv.start) {
+          if (segStartStr < mdStartStr) {
             nextSegments.push({ ...seg, end: mdEv.start, id: seg.id + '-pre' });
           }
-          if (seg.end > mdEv.end) {
+          if (segEndStr > mdEndStr) {
             nextSegments.push({ ...seg, start: mdEv.end, id: seg.id + '-post' });
           }
         } else {
