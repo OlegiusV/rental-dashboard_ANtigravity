@@ -42,8 +42,8 @@ function parseRussianDate(dateStr: string): Date {
   };
   
   const month = months[monthStr] !== undefined ? months[monthStr] : 5;
-  // Use noon to avoid timezone shift issues
-  return new Date(year, month, day, 12, 0, 0);
+  // Use UTC noon to avoid timezone shift issues
+  return new Date(Date.UTC(year, month, day, 0, 0, 0));
 }
 
 function getPlatformColor(platform: string): string {
@@ -95,11 +95,20 @@ function parseMarkdownBookings(): BookingEvent[] {
           
           // Match house by name
           let houseId = 'unknown';
-          let matchedName = houseName;
+          
+          let mappedName = houseName;
+          if (houseName.includes('Mountain & Lake Haven') || houseName.includes('Scenic Norway') || houseName.includes('Idyllisk')) mappedName = 'Эспа Основной дом';
+          if (houseName.includes('Retreat by the Falls')) mappedName = 'Отта Водопад';
+          if (houseName.includes('Romantic Getaway')) mappedName = 'Пряничный дом';
+          if (houseName.includes('The Cubist Retreat')) mappedName = 'Кубик-рубик';
+          if (houseName.includes('Royal Park Apartment')) mappedName = 'Осло-квартира';
+
+          let matchedName = mappedName;
           const matchedHouse = houses.find(h => 
-            h.shortName.toLowerCase() === houseName.toLowerCase() || 
-            h.name.toLowerCase() === houseName.toLowerCase() ||
-            houseName.toLowerCase().includes(h.shortName.toLowerCase())
+            h.shortName.toLowerCase() === mappedName.toLowerCase() || 
+            h.name.toLowerCase() === mappedName.toLowerCase() ||
+            mappedName.toLowerCase().includes(h.shortName.toLowerCase()) ||
+            h.id === cols[2]
           );
           
           if (matchedHouse) {
@@ -160,11 +169,8 @@ export async function fetchMergedBookings(): Promise<BookingEvent[]> {
             const rawStart = new Date(event.start as Date);
             const rawEnd = new Date(event.end as Date);
             
-            const start = new Date(rawStart.getTime() + 2 * 60 * 60 * 1000);
-            start.setHours(12, 0, 0, 0);
-            
-            const end = new Date(rawEnd.getTime() + 2 * 60 * 60 * 1000);
-            end.setHours(12, 0, 0, 0);
+            const start = new Date(Date.UTC(rawStart.getFullYear(), rawStart.getMonth(), rawStart.getDate(), 0, 0, 0));
+            const end = new Date(Date.UTC(rawEnd.getFullYear(), rawEnd.getMonth(), rawEnd.getDate(), 0, 0, 0));
             
             let summaryStr = 'Забронировано';
             let rawSummaryLower = '';

@@ -2,16 +2,21 @@ import { fetchMergedBookings } from '@/lib/bookingParser';
 import { houses } from '@/config/houses';
 import { addDays, eachDayOfInterval } from 'date-fns';
 import CalendarClient from './CalendarClient';
+import { getFikenExpenseSummary } from '@/lib/fikenExpenses';
+import ExpenseCategories from '@/components/ExpenseCategories';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
 
 export default async function CalendarPage() {
-  const allBookings = await fetchMergedBookings();
+  const [allBookings, expenseSummary] = await Promise.all([
+    fetchMergedBookings(),
+    getFikenExpenseSummary(),
+  ]);
   const activeBookings = allBookings.filter(b => b.status !== 'Отменена');
   
   // Start from June 1st 2026 to show all summer bookings
-  const startOfSeason = new Date(2026, 5, 1, 12, 0, 0); // June 1, 2026, noon
+  const startOfSeason = new Date(Date.UTC(2026, 5, 1, 0, 0, 0)); // June 1, 2026, UTC midnight
   const endOfSeason = addDays(startOfSeason, 130); // 130 days covers June -> early October
   
   const days = eachDayOfInterval({ start: startOfSeason, end: endOfSeason });
@@ -31,12 +36,15 @@ export default async function CalendarPage() {
   romanticBookings.forEach(b => console.log('Booking:', b.start, b.summary));
 
   return (
-    <CalendarClient 
-       activeBookings={activeBookingsSerialized}
-       daysStr={daysSerialized}
-       housesData={houses}
-       cellWidth={cellWidth}
-       startOfSeasonStr={startOfSeason.toISOString()}
-    />
+    <>
+      <CalendarClient
+        activeBookings={activeBookingsSerialized}
+        daysStr={daysSerialized}
+        housesData={houses}
+        cellWidth={cellWidth}
+        startOfSeasonStr={startOfSeason.toISOString()}
+      />
+      <ExpenseCategories summary={expenseSummary} />
+    </>
   );
 }

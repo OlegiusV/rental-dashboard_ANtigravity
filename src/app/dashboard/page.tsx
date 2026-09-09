@@ -1,11 +1,16 @@
 import { fetchMergedBookings } from '@/lib/bookingParser';
 import { houses } from '@/config/houses';
 import { format, isToday } from 'date-fns';
+import { getFikenExpenseSummary } from '@/lib/fikenExpenses';
+import ExpenseCategories from '@/components/ExpenseCategories';
 
 export const dynamic = 'force-dynamic';
 
 export default async function DashboardPage() {
-  const allBookings = await fetchMergedBookings();
+  const [allBookings, expenseSummary] = await Promise.all([
+    fetchMergedBookings(),
+    getFikenExpenseSummary(),
+  ]);
   const activeBookingsOnly = allBookings.filter(b => b.status !== 'Отменена');
   
   const today = new Date();
@@ -101,6 +106,8 @@ export default async function DashboardPage() {
         </div>
 
       </div>
+
+      <ExpenseCategories summary={expenseSummary} />
 
       <h2 style={{ fontSize: '1.5rem', fontWeight: 600, marginBottom: '1.5rem', color: '#fff' }}>
         Статус домиков

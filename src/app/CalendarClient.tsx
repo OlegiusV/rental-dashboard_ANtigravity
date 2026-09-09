@@ -180,8 +180,13 @@ export default function CalendarClient({ activeBookings, daysStr, housesData, ce
                           {dayIndex === 0 && (
                             <div style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, zIndex: 10 }}>
                               {houseBookings.map((b, idx) => {
-                                 const offsetDays = differenceInCalendarDays(b.start, startOfSeason);
-                                 const duration = Math.max(1, differenceInCalendarDays(b.end, b.start));
+                                 // Safely compute offset in pure UTC to ignore browser timezone
+                                 const startUTC = new Date(b.start.toISOString().substring(0, 10) + 'T00:00:00Z');
+                                 const endUTC = new Date(b.end.toISOString().substring(0, 10) + 'T00:00:00Z');
+                                 const seasonUTC = new Date(startOfSeasonStr.substring(0, 10) + 'T00:00:00Z');
+                                 
+                                 const offsetDays = Math.round((startUTC.getTime() - seasonUTC.getTime()) / (1000 * 60 * 60 * 24));
+                                 const duration = Math.max(1, Math.round((endUTC.getTime() - startUTC.getTime()) / (1000 * 60 * 60 * 24)));
 
                                  const guestName = b.summary || 'Занято';
                                  const subText = `${b.platform}` + (b.guestsCount ? ` • ${b.guestsCount}` : '');

@@ -1,11 +1,8 @@
 import type { Metadata, Viewport } from 'next';
-import { Inter } from 'next/font/google';
 import './globals.css';
 import Link from 'next/link';
 import { LayoutDashboard, Calendar as CalendarIcon, List } from 'lucide-react';
 import AutoRefresh from '@/components/AutoRefresh';
-
-const inter = Inter({ subsets: ['latin'] });
 
 export const metadata: Metadata = {
   title: 'Rental Dashboard',
@@ -32,7 +29,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <body className={inter.className}>
+      <body>
         <div className="layout-container">
           {/* Mobile Header */}
           <div className="mobile-header">
