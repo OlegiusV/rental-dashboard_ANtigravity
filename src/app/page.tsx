@@ -17,7 +17,7 @@ export default async function CalendarPage() {
   
   // Start from June 1st 2026 to show all summer bookings
   const startOfSeason = new Date(Date.UTC(2026, 5, 1, 0, 0, 0)); // June 1, 2026, UTC midnight
-  const endOfSeason = addDays(startOfSeason, 130); // 130 days covers June -> early October
+  const endOfSeason = addDays(startOfSeason, 214); // 214 days covers June -> end of December
   
   const days = eachDayOfInterval({ start: startOfSeason, end: endOfSeason });
   const cellWidth = 130; // Fixed width for each day cell
