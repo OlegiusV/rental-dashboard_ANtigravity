@@ -119,12 +119,12 @@ export default async function ListPage() {
         </div>
       </div>
 
-      <div className="glass-panel" style={{ padding: '2rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderTop: '4px solid #10b981' }}>
+      <div className="glass-panel" style={{ padding: '1.5rem', display: 'flex', flexWrap: 'wrap', gap: '1rem', justifyContent: 'space-between', alignItems: 'center', borderTop: '4px solid #10b981' }}>
         <div>
           <h2 style={{ fontSize: '1.25rem', color: 'var(--text-secondary)', fontWeight: 500, margin: 0 }}>Ожидаемый общий доход (Чистыми)</h2>
           <p style={{ color: 'var(--text-secondary)', fontSize: '0.85rem', marginTop: '0.5rem' }}>Сумма по всем активным бронированиям с учетом комиссий платформ</p>
         </div>
-        <div style={{ fontSize: '3rem', fontWeight: 800, color: '#fff' }}>
+        <div style={{ fontSize: 'clamp(1.75rem, 5vw, 3rem)', fontWeight: 800, color: '#fff' }}>
           NOK {totalNetIncome.toLocaleString('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
         </div>
       </div>

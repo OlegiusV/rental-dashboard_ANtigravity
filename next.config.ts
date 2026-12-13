@@ -9,6 +9,11 @@ const nextConfig: NextConfig = {
         destination: '/',
         permanent: true,
       },
+      {
+        source: '/login',
+        destination: '/',
+        permanent: false,
+      },
     ];
   },
 };

@@ -15,9 +15,9 @@ export default async function CalendarPage() {
   ]);
   const activeBookings = allBookings.filter(b => b.status !== 'Отменена');
   
-  // Start from June 1st 2026 to show all summer bookings
+  // Start from June 1st 2026 through spring 2027
   const startOfSeason = new Date(Date.UTC(2026, 5, 1, 0, 0, 0)); // June 1, 2026, UTC midnight
-  const endOfSeason = addDays(startOfSeason, 214); // 214 days covers June -> end of December
+  const endOfSeason = addDays(startOfSeason, 334); // Covers June 2026 -> end of April 2027
   
   const days = eachDayOfInterval({ start: startOfSeason, end: endOfSeason });
   const cellWidth = 130; // Fixed width for each day cell

@@ -96,7 +96,7 @@ function categoryFor(line: FikenLine, supplier?: string): string | undefined {
   if (/telenor|telefon|internett/.test(text) && !/reparasjon/.test(text)) return 'internet';
   if (/hjemmekontor|home office/.test(text)) return 'home-office';
   if (/metricool|reklame|annonser|marketing|markedsføring/.test(text)) return 'advertising';
-  if (['6551', '6553', '6860', '6705'].includes(account) || /fiken|conta|adobe|anthropic|claude|google one|skylagring|software|abonnement/.test(text)) return 'software';
+  if (['6551', '6553', '6840', '6860', '6705'].includes(account) || /fiken|conta|adobe|anthropic|claude|chatgpt|openai|gemini|google ai|google one|skylagring|software|abonnement/.test(text)) return 'software';
   if (/avskrivning.*(bygg|bolig|hytte)|bygningsavskrivning/.test(text) || account === '6010') return 'housing-depreciation';
   if (account === '6540' || /møbler|inventar/.test(text)) return 'furniture-depreciation';
   if (/arbeidsklær|arbeidstøy|spesialklær|logo.*klær/.test(text)) return 'workwear';
@@ -121,6 +121,7 @@ function readLocalFikenConfig() {
 
   const candidates = [
     path.resolve(process.cwd(), '../../../Документы/Fiken-Folio-API/.env'),
+    path.resolve(process.cwd(), '../../../../Документы/Fiken-Folio-API/.env'),
     'C:/Users/olevg/Desktop/Документы/Fiken-Folio-API/.env',
   ];
   const envPath = candidates.find((candidate) => fs.existsSync(candidate));
@@ -145,18 +146,30 @@ async function fetchPurchases(): Promise<FikenPurchase[]> {
   const config = readLocalFikenConfig();
   if (!config) throw new Error('Fiken configuration is unavailable');
 
-  const url = new URL(`https://api.fiken.no/api/v2/companies/${config.slug}/purchases`);
-  url.searchParams.set('pageSize', '100');
-  url.searchParams.set('dateGe', '2026-01-01');
-  url.searchParams.set('dateLe', '2026-12-31');
-  url.searchParams.set('sortBy', 'date asc');
+  const allPurchases: FikenPurchase[] = [];
+  for (let page = 0; page < 20; page += 1) {
+    const url = new URL(`https://api.fiken.no/api/v2/companies/${config.slug}/purchases`);
+    url.searchParams.set('page', String(page));
+    url.searchParams.set('pageSize', '100');
+    url.searchParams.set('dateGe', '2026-01-01');
+    url.searchParams.set('dateLe', '2026-12-31');
+    url.searchParams.set('sortBy', 'date asc');
 
-  const response = await fetch(url, {
-    headers: { Authorization: `Bearer ${config.token}`, Accept: 'application/json' },
-    cache: 'no-store',
-  });
-  if (!response.ok) throw new Error(`Fiken returned ${response.status}`);
-  return response.json();
+    const response = await fetch(url, {
+      headers: { Authorization: `Bearer ${config.token}`, Accept: 'application/json' },
+      cache: 'no-store',
+    });
+    if (!response.ok) throw new Error(`Fiken returned ${response.status}`);
+
+    const batch = (await response.json()) as FikenPurchase[];
+    allPurchases.push(...batch);
+
+    const pageCountHeader = response.headers.get('Fiken-Api-Page-Count');
+    const pageCount = pageCountHeader ? Number(pageCountHeader) : 1;
+    if (batch.length === 0 || page + 1 >= pageCount) break;
+  }
+
+  return allPurchases;
 }
 
 export async function getFikenExpenseSummary(): Promise<FikenExpenseSummary> {

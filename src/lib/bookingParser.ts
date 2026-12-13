@@ -151,7 +151,8 @@ export async function fetchMergedBookings(): Promise<BookingEvent[]> {
             'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)',
             'Accept': 'text/calendar, text/plain, */*'
           },
-          cache: 'no-store'
+          cache: 'no-store',
+          signal: AbortSignal.timeout(8000),
         });
         
         if (!response.ok) {
@@ -220,8 +221,7 @@ export async function fetchMergedBookings(): Promise<BookingEvent[]> {
           }
         }
       } catch (error) {
-        console.error(`Error fetching iCal for ${house.name} from ${feed.platform}:`, error);
-        fs.appendFileSync('ical_errors.log', `${new Date().toISOString()} - Error fetching iCal for ${house.name} from ${feed.platform}: ${error}\n`);
+        console.warn(`Error fetching iCal for ${house.name} from ${feed.platform}:`, error);
       }
     }
   }));
@@ -233,7 +233,7 @@ export async function fetchMergedBookings(): Promise<BookingEvent[]> {
   // 1. Process Markdown events
   for (const mdEvent of markdownEvents) {
     if (mdEvent.status.toLowerCase().includes('отменен') || mdEvent.status.toLowerCase().includes('отменена')) continue;
-    if (mdEvent.start.getFullYear() > 2026) continue;
+    if (mdEvent.start.getFullYear() > 2027) continue;
 
     const isPlatform = ['booking', 'airbnb', 'campanyon'].some(p => mdEvent.platform.toLowerCase().includes(p));
     
@@ -260,7 +260,7 @@ export async function fetchMergedBookings(): Promise<BookingEvent[]> {
 
   // 2. Process iCal events (Subtract Markdown events from iCal events)
   for (const icalEv of icalEvents) {
-    if (icalEv.start.getFullYear() > 2026) continue;
+    if (icalEv.start.getFullYear() > 2027) continue;
     
     let currentSegments = [icalEv];
     
