@@ -26,7 +26,7 @@ export default async function DashboardPage() {
 
   return (
     <div>
-      <h1 style={{ fontSize: '2rem', fontWeight: 700, marginBottom: '2rem', color: '#fff' }}>
+      <h1 style={{ fontSize: 'clamp(1.45rem, 5vw, 2rem)', fontWeight: 700, marginBottom: '1.5rem', color: '#fff' }}>
         Сегодняшняя сводка
       </h1>
 

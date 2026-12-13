@@ -1,16 +1,25 @@
 import type { Metadata, Viewport } from 'next';
 import './globals.css';
-import Link from 'next/link';
-import { LayoutDashboard, Calendar as CalendarIcon, List } from 'lucide-react';
 import AutoRefresh from '@/components/AutoRefresh';
+import NavLinks from '@/components/NavLinks';
 
 export const metadata: Metadata = {
   title: 'Rental Dashboard',
   description: 'Premium dashboard for rental management',
   manifest: '/manifest.json',
+  icons: {
+    icon: [
+      { url: '/favicon.ico', sizes: 'any' },
+      { url: '/icon-192.png', sizes: '192x192', type: 'image/png' },
+      { url: '/icon-512.png', sizes: '512x512', type: 'image/png' },
+    ],
+    apple: [
+      { url: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' },
+    ],
+  },
   appleWebApp: {
     capable: true,
-    statusBarStyle: 'default',
+    statusBarStyle: 'black-translucent',
     title: 'RentalDash',
   },
 };
@@ -18,8 +27,8 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
-  maximumScale: 1,
-  userScalable: false,
+  viewportFit: 'cover',
+  themeColor: '#0f172a',
 };
 
 export default function RootLayout({
@@ -28,13 +37,17 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
+    <html lang="ru">
       <body>
         <div className="layout-container">
           {/* Mobile Header */}
-          <div className="mobile-header">
+          <header className="mobile-header">
             <h1>Rental<span className="accent-text">Dash</span></h1>
-          </div>
+            <div className="mobile-status-badge">
+              <span className="status-dot pulse" />
+              <span>Онлайн</span>
+            </div>
+          </header>
 
           {/* Sidebar */}
           <aside className="sidebar glass-panel">
@@ -43,20 +56,7 @@ export default function RootLayout({
               <p>Property Management</p>
             </div>
 
-            <nav className="sidebar-nav">
-              <Link href="/dashboard" className="nav-link">
-                <LayoutDashboard size={20} />
-                <span>Дашборд</span>
-              </Link>
-              <Link href="/" className="nav-link active">
-                <CalendarIcon size={20} />
-                <span>Календарь</span>
-              </Link>
-              <Link href="/list" className="nav-link">
-                <List size={20} />
-                <span>Список броней</span>
-              </Link>
-            </nav>
+            <NavLinks />
             
             <div className="status-widget">
               <div className="status-indicator">

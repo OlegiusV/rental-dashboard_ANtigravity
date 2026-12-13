@@ -230,10 +230,12 @@ export async function fetchMergedBookings(): Promise<BookingEvent[]> {
   const today = new Date();
   today.setHours(0, 0, 0, 0);
 
+  const maxYear = new Date().getFullYear() + 2;
+
   // 1. Process Markdown events
   for (const mdEvent of markdownEvents) {
     if (mdEvent.status.toLowerCase().includes('отменен') || mdEvent.status.toLowerCase().includes('отменена')) continue;
-    if (mdEvent.start.getFullYear() > 2027) continue;
+    if (mdEvent.start.getFullYear() > maxYear) continue;
 
     const isPlatform = ['booking', 'airbnb', 'campanyon'].some(p => mdEvent.platform.toLowerCase().includes(p));
     
@@ -260,7 +262,7 @@ export async function fetchMergedBookings(): Promise<BookingEvent[]> {
 
   // 2. Process iCal events (Subtract Markdown events from iCal events)
   for (const icalEv of icalEvents) {
-    if (icalEv.start.getFullYear() > 2027) continue;
+    if (icalEv.start.getFullYear() > maxYear) continue;
     
     let currentSegments = [icalEv];
     
