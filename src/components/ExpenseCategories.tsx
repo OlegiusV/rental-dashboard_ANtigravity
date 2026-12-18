@@ -42,9 +42,9 @@ export default function ExpenseCategories({ summary }: { summary: FikenExpenseSu
           <strong>{money.format(summary.totalGross)}</strong>
         </div>
         <div>
-          <span>Пока вне 23 разделов</span>
+          <span>Пока вне {summary.categories.length} разделов</span>
           <strong>{money.format(summary.unclassifiedNet)}</strong>
-          <small>{summary.unclassifiedEntries} записей требуют распределения</small>
+          <small>{summary.unclassifiedEntries === 0 ? 'Все проводки распределены' : `${summary.unclassifiedEntries} записей требуют распределения`}</small>
         </div>
         <div>
           <span>Последняя проверка</span>

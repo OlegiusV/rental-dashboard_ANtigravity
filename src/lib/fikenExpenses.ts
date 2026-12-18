@@ -37,36 +37,52 @@ interface FikenLine {
 
 interface FikenPurchase {
   purchaseId: number;
+  transactionId?: number;
   date: string;
   deleted?: boolean;
   supplier?: { name?: string };
   lines?: FikenLine[];
 }
 
+interface FikenJournalLine {
+  account?: string;
+  amount?: number;
+}
+
+interface FikenJournalEntry {
+  journalEntryId: number;
+  transactionId?: number;
+  date: string;
+  deleted?: boolean;
+  description?: string;
+  lines?: FikenJournalLine[];
+}
+
 const categoryDefinitions = [
-  { id: 'utilities', title: 'Коммуналка', emoji: '⚡', note: 'Электричество, вода, септик и коммунальные сборы' },
-  { id: 'internet', title: 'Интернет и связь', emoji: '🌐', note: 'Интернет, телефон и связь для бизнеса' },
-  { id: 'mileage', title: 'Пробег с прицепом', emoji: '🚙', note: 'Поездки к домикам; ваш внутренний лимит — 15 поездок' },
-  { id: 'tolls', title: 'Платные дороги (Bompenger)', emoji: '🛣️', note: 'Дорожные сборы по рабочим поездкам' },
-  { id: 'housing-depreciation', title: 'Амортизация жилья', emoji: '🏚️', note: 'Амортизация зданий — только после отдельного расчёта' },
-  { id: 'furniture-depreciation', title: 'Амортизация мебели', emoji: '🛋️', note: 'Мебель и оборудование, отражённые в Fiken' },
-  { id: 'insurance', title: 'Страхование', emoji: '🛡️', note: 'Страхование домиков и имущества' },
-  { id: 'building-repair', title: 'Мелкий ремонт зданий', emoji: '🔨', note: 'Материалы и небольшие работы по домикам' },
-  { id: 'equipment-repair', title: 'Ремонт оборудования', emoji: '🔧', note: 'Ремонт телефона, техники и оборудования' },
-  { id: 'property-tax', title: 'Налог на недвижимость', emoji: '🏛️', note: 'Eiendomsskatt по объектам' },
-  { id: 'advertising', title: 'Реклама', emoji: '📱', note: 'Маркетинг, объявления и продвижение' },
-  { id: 'software', title: 'Подписки и софт', emoji: '💻', note: 'Fiken, Conta, Adobe, AI и облачные сервисы' },
-  { id: 'home-office', title: 'Домашний офис (Hjemmekontor)', emoji: '🏢', note: 'Расхода по банку нет; право и размер вычета требуют проверки', review: true },
-  { id: 'inventory', title: 'Инвентарь до 15k', emoji: '🚜', note: 'Инструменты и недорогой инвентарь для домиков' },
+  { id: 'utilities', title: 'Коммуналка', emoji: '⚡', note: 'Электричество, сеть, вода, септик и коммунальные сборы (6320, 6341)' },
+  { id: 'internet', title: 'Интернет и связь', emoji: '🌐', note: 'Мобильная связь и интернет для бизнеса (Telenor)' },
+  { id: 'mileage', title: 'Пробег с прицепом', emoji: '🚙', note: 'Поездки к домикам (7080); внутренний лимит — 15 поездок' },
+  { id: 'tolls', title: 'Платные дороги (Bompenger)', emoji: '🛣️', note: 'Дорожные сборы по рабочим поездкам (7140, Autosync)' },
+  { id: 'housing-depreciation', title: 'Амортизация жилья', emoji: '🏚️', note: 'Амортизация коммерческих зданий — при применимости (6010)' },
+  { id: 'furniture-depreciation', title: 'Амортизация оборудования и мебели (20 %)', emoji: '🛋️', note: 'Годовая амортизация 20 % (6015, 6017) по активам на балансе 1200/1250 (остаток 139 520 kr)' },
+  { id: 'insurance', title: 'Страхование', emoji: '🛡️', note: 'Страхование домиков и имущества (7500)' },
+  { id: 'building-repair', title: 'Мелкий ремонт зданий', emoji: '🔨', note: 'Материалы и обслуживание домиков (6600, 6690)' },
+  { id: 'equipment-repair', title: 'Ремонт оборудования', emoji: '🔧', note: 'Ремонт телефона, техники и оснащения (6620)' },
+  { id: 'property-tax', title: 'Налог на недвижимость', emoji: '🏛️', note: 'Муниципальный eiendomsskatt по объектам (7750)' },
+  { id: 'advertising', title: 'Реклама', emoji: '📱', note: 'Маркетинг, продвижение и аналитика соцсетей' },
+  { id: 'software', title: 'Подписки, софт и учёт', emoji: '💻', note: 'Fiken, Conta, Adobe, ChatGPT, Gemini, ElevenLabs, HeyGen (6551, 6553, 6705)' },
+  { id: 'home-office', title: 'Кладовая / склад и офис', emoji: '🏢', note: 'Доля аренды отдельной кладовой под инвентарь домиков (6300, Skatte-ABC B-14.5)' },
+  { id: 'inventory', title: 'Инвентарь и мебель до 15k', emoji: '🚜', note: 'Инструменты, оснащение и расходные материалы до 15 000 kr (6500, 6540, 6560, 6590)' },
   { id: 'workwear', title: 'Спецодежда с логотипом', emoji: '🦺', note: 'Рабочая одежда, отвечающая требованиям вычета', review: true },
   { id: 'education', title: 'Образование и курсы', emoji: '🎓', note: 'Профильное обучение для действующей деятельности', review: true },
-  { id: 'soap', title: 'Мыло и шампуни', emoji: '🧴', note: 'Расходники для гостей' },
-  { id: 'detergent', title: 'Стиральный порошок', emoji: '🫧', note: 'Средства для стирки и уборки белья' },
+  { id: 'soap', title: 'Мыло и шампуни', emoji: '🧴', note: 'Гигиенические расходники для гостей' },
+  { id: 'detergent', title: 'Стиральный порошок', emoji: '🫧', note: 'Средства для стирки и уборки' },
   { id: 'linens', title: 'Постельное бельё и полотенца', emoji: '🛏️', note: 'Текстиль для гостей' },
-  { id: 'guest-gifts', title: 'Подарки гостям до 300 kr', emoji: '🎁', note: 'Небольшие гостевые наборы; лимит проверяется по каждому подарку', review: true },
+  { id: 'guest-gifts', title: 'Подарки гостям до 300 kr', emoji: '🎁', note: 'Небольшие приветственные наборы для гостей' },
   { id: 'firewood', title: 'Дрова для камина', emoji: '🪵', note: 'Дрова, используемые гостями' },
-  { id: 'refreshments', title: 'Чай, кофе и специи', emoji: '☕', note: 'Продукты и приветственные наборы для гостей' },
-  { id: 'nav-insurance', title: 'Мед. страховка NAV Sykepenger', emoji: '🏥', note: 'Показана запись Fiken; налоговый вычет и счёт проводки требуют проверки', review: true },
+  { id: 'refreshments', title: 'Чай, кофе и специи', emoji: '☕', note: 'Чай, кофе и базовые продукты для гостей' },
+  { id: 'platform-bank-fees', title: 'Комиссии платформ и банка', emoji: '💳', note: 'Комиссии Booking/Airbnb/Campanyon (7210), эквайринг и Folio (7770), пошлины и оценка (6795, 7798)' },
+  { id: 'nav-insurance', title: 'Мед. страховка NAV Sykepenger', emoji: '🏥', note: 'Оплачено лично 20 181 kr (24.08.2026) — заявляется отдельным вычетом в Skattemelding' },
 ] as const;
 
 function emptyCategories(): ExpenseCategorySummary[] {
@@ -83,22 +99,24 @@ function normalize(value?: string) {
   return (value ?? '').toLocaleLowerCase('ru-RU').replace(/\s+/g, ' ').trim();
 }
 
-function categoryFor(line: FikenLine, supplier?: string): string | undefined {
-  const account = line.account ?? '';
-  const text = `${normalize(line.description)} ${normalize(supplier)}`;
+function categoryFor(account: string, rawText: string): string | undefined {
+  const text = normalize(rawText);
 
   if (account === '7080' || /kjøring|kilometer|tilhenger/.test(text)) return 'mileage';
-  if (account === '7140' || /bompenger|bompassering/.test(text)) return 'tolls';
-  if (/eiendomsskatt/.test(text)) return 'property-tax';
+  if (account === '7140' || /bompenger|bompassering|autosync/.test(text)) return 'tolls';
+  if (account === '7750' || /eiendomsskatt/.test(text)) return 'property-tax';
   if (/nav/.test(text) && /forsikring|sykepenger/.test(text)) return 'nav-insurance';
-  if (account === '7500' || /forsikring/.test(text)) return 'insurance';
-  if (['6320', '6341'].includes(account) || /strøm|nettleie|kommunale avgifter|vann|septik/.test(text)) return 'utilities';
-  if (/telenor|telefon|internett/.test(text) && !/reparasjon/.test(text)) return 'internet';
-  if (/hjemmekontor|home office/.test(text)) return 'home-office';
+  if (account === '7500') return 'insurance';
+  if (['6320', '6341'].includes(account)) return 'utilities';
+  if (account === '6300' || /hjemmekontor|home office|kjellerbod|lagerrom/.test(text)) return 'home-office';
+  if (account === '6010') return 'housing-depreciation';
+  if (['6015', '6017'].includes(account)) return 'furniture-depreciation';
+  if (/telenor|telefon|internett|starlink/.test(text) && !/reparasjon/.test(text)) return 'internet';
   if (/metricool|reklame|annonser|marketing|markedsføring/.test(text)) return 'advertising';
-  if (['6551', '6553', '6840', '6860', '6705'].includes(account) || /fiken|conta|adobe|anthropic|claude|chatgpt|openai|gemini|google ai|google one|skylagring|software|abonnement/.test(text)) return 'software';
-  if (/avskrivning.*(bygg|bolig|hytte)|bygningsavskrivning/.test(text) || account === '6010') return 'housing-depreciation';
-  if (account === '6540' || /møbler|inventar/.test(text)) return 'furniture-depreciation';
+  if (['6551', '6553', '6840', '6860', '6705'].includes(account) || /fiken|conta|adobe|anthropic|claude|chatgpt|openai|gemini|google ai|google one|elevenlabs|heygen|skylagring|software|abonnement/.test(text)) return 'software';
+  if (account === '6620') return 'equipment-repair';
+  if (['6600', '6690'].includes(account)) return 'building-repair';
+  if (['7210', '7770', '7798', '6795', '7740'].includes(account)) return 'platform-bank-fees';
   if (/arbeidsklær|arbeidstøy|spesialklær|logo.*klær/.test(text)) return 'workwear';
   if (/kurs|utdanning|opplæring/.test(text)) return 'education';
   if (/såpe|sjampo|shampoo/.test(text) && !/dispenser/.test(text)) return 'soap';
@@ -107,16 +125,14 @@ function categoryFor(line: FikenLine, supplier?: string): string | undefined {
   if (/gave|velkomstpakke|gift/.test(text)) return 'guest-gifts';
   if (/ved til|fyringsved|дров/.test(text)) return 'firewood';
   if (/kaffe|coffee|чай|\bte\b|krydder|spice/.test(text)) return 'refreshments';
-  if (account === '6620' || /reparasjon.*(telefon|utstyr|maskin)|ремонт оборудования/.test(text)) return 'equipment-repair';
-  if (['6600', '6690'].includes(account) || /vedlikehold.*hytte|rørdeler|fasade/.test(text)) return 'building-repair';
-  if (['6500', '6560', '6590'].includes(account) || /verktøy|snego|снегоубор|utstyr|forbruksmateriell|dispenser|hagedusj/.test(text)) return 'inventory';
+  if (['6500', '6540', '6560', '6590'].includes(account)) return 'inventory';
 
   return undefined;
 }
 
 function readLocalFikenConfig() {
   const directToken = process.env.FIKEN_API_TOKEN;
-  const directSlug = process.env.FIKEN_COMPANY_SLUG;
+  const directSlug = process.env.FIKEN_COMPANY_SLUG || 'matushevskyi-cabins';
   if (directToken && directSlug) return { token: directToken, slug: directSlug };
 
   const candidates = [
@@ -138,38 +154,34 @@ function readLocalFikenConfig() {
     values.set(key, value);
   }
   const token = values.get('FIKEN_API_TOKEN');
-  const slug = values.get('FIKEN_COMPANY_SLUG');
+  const slug = values.get('FIKEN_COMPANY_SLUG') || 'matushevskyi-cabins';
   return token && slug ? { token, slug } : null;
 }
 
-async function fetchPurchases(): Promise<FikenPurchase[]> {
-  const config = readLocalFikenConfig();
-  if (!config) throw new Error('Fiken configuration is unavailable');
-
-  const allPurchases: FikenPurchase[] = [];
-  for (let page = 0; page < 20; page += 1) {
-    const url = new URL(`https://api.fiken.no/api/v2/companies/${config.slug}/purchases`);
+async function fetchPaginated<T>(slug: string, token: string, endpoint: string): Promise<T[]> {
+  const allItems: T[] = [];
+  for (let page = 0; page < 25; page += 1) {
+    const url = new URL(`https://api.fiken.no/api/v2/companies/${slug}/${endpoint}`);
     url.searchParams.set('page', String(page));
     url.searchParams.set('pageSize', '100');
     url.searchParams.set('dateGe', '2026-01-01');
     url.searchParams.set('dateLe', '2026-12-31');
-    url.searchParams.set('sortBy', 'date asc');
 
     const response = await fetch(url, {
-      headers: { Authorization: `Bearer ${config.token}`, Accept: 'application/json' },
+      headers: { Authorization: `Bearer ${token}`, Accept: 'application/json' },
       cache: 'no-store',
     });
     if (!response.ok) throw new Error(`Fiken returned ${response.status}`);
 
-    const batch = (await response.json()) as FikenPurchase[];
-    allPurchases.push(...batch);
+    const batch = (await response.json()) as T[];
+    allItems.push(...batch);
 
     const pageCountHeader = response.headers.get('Fiken-Api-Page-Count');
     const pageCount = pageCountHeader ? Number(pageCountHeader) : 1;
     if (batch.length === 0 || page + 1 >= pageCount) break;
   }
 
-  return allPurchases;
+  return allItems;
 }
 
 export async function getFikenExpenseSummary(): Promise<FikenExpenseSummary> {
@@ -177,37 +189,95 @@ export async function getFikenExpenseSummary(): Promise<FikenExpenseSummary> {
   const byId = new Map(categories.map((category) => [category.id, category]));
 
   try {
-    const purchases = (await fetchPurchases()).filter((purchase) => !purchase.deleted);
-    const purchaseIds = new Map<string, Set<number>>();
+    const config = readLocalFikenConfig();
+    if (!config) throw new Error('Fiken configuration is unavailable');
+
+    const [journalRaw, purchasesRaw] = await Promise.all([
+      fetchPaginated<FikenJournalEntry>(config.slug, config.token, 'journalEntries'),
+      fetchPaginated<FikenPurchase>(config.slug, config.token, 'purchases'),
+    ]);
+
+    const purchaseByTx = new Map<number, FikenPurchase>();
+    for (const p of purchasesRaw) {
+      if (!p.deleted && p.transactionId) {
+        purchaseByTx.set(p.transactionId, p);
+      }
+    }
+
+    const activeJournal = journalRaw.filter((je) => {
+      const desc = je.description ?? '';
+      return !je.deleted && !desc.startsWith('Motlinje for:') && !desc.startsWith('Annullering av ');
+    });
+
+    const entryIds = new Map<string, Set<number>>();
     let totalNet = 0;
     let totalGross = 0;
     let unclassifiedNet = 0;
-    const unclassifiedPurchaseIds = new Set<number>();
+    const unclassifiedIds = new Set<number>();
     let mileageKilometers = 0;
     let trailerTrips = 0;
 
-    for (const purchase of purchases) {
-      for (const line of purchase.lines ?? []) {
-        const net = (line.netPrice ?? 0) / 100;
-        const gross = ((line.netPrice ?? 0) + (line.vat ?? 0)) / 100;
+    for (const je of activeJournal) {
+      const matchedPurchase = je.transactionId ? purchaseByTx.get(je.transactionId) : undefined;
+      const unusedPurchaseLines = [...(matchedPurchase?.lines ?? [])];
+      const supplierName = matchedPurchase?.supplier?.name ?? '';
+
+      const lines = je.lines ?? [];
+      const entryInputVat = lines
+        .filter((l) => /^271[134]/.test(l.account ?? ''))
+        .reduce((s, l) => s + Math.max(0, (l.amount ?? 0) / 100), 0);
+      const entryExpenseTotal = lines
+        .filter((l) => {
+          const c = Number((l.account ?? '').split(':')[0]);
+          return Number.isInteger(c) && c >= 4000 && c <= 8999;
+        })
+        .reduce((s, l) => s + (l.amount ?? 0) / 100, 0);
+
+      for (const line of lines) {
+        const account = (line.account ?? '').split(':')[0];
+        const codeNum = Number(account);
+        if (!Number.isInteger(codeNum) || codeNum < 4000 || codeNum > 8999) continue;
+
+        const net = (line.amount ?? 0) / 100;
+        let lineVat = 0;
+        let lineDescription = je.description ?? '';
+
+        const matchIdx = unusedPurchaseLines.findIndex(
+          (pl) => pl.account === account && pl.netPrice === line.amount,
+        );
+        if (matchIdx !== -1) {
+          const [pl] = unusedPurchaseLines.splice(matchIdx, 1);
+          lineDescription = `${pl.description ?? ''} ${supplierName} ${je.description ?? ''}`;
+          lineVat = (pl.vat ?? 0) / 100;
+        } else if (matchedPurchase) {
+          const allDesc = (matchedPurchase.lines ?? []).map((pl) => pl.description ?? '').join(' ');
+          lineDescription = `${allDesc} ${supplierName} ${je.description ?? ''}`;
+          if (entryExpenseTotal > 0 && entryInputVat > 0) {
+            lineVat = entryInputVat * (net / entryExpenseTotal);
+          }
+        } else if (entryExpenseTotal > 0 && entryInputVat > 0) {
+          lineVat = entryInputVat * (net / entryExpenseTotal);
+        }
+
+        const gross = net + lineVat;
         totalNet += net;
         totalGross += gross;
 
-        const categoryId = categoryFor(line, purchase.supplier?.name);
+        const categoryId = categoryFor(account, lineDescription);
         if (!categoryId) {
           unclassifiedNet += net;
-          unclassifiedPurchaseIds.add(purchase.purchaseId);
+          unclassifiedIds.add(je.journalEntryId);
           continue;
         }
 
         const category = byId.get(categoryId)!;
         category.net += net;
         category.gross += gross;
-        if (!purchaseIds.has(categoryId)) purchaseIds.set(categoryId, new Set());
-        purchaseIds.get(categoryId)!.add(purchase.purchaseId);
+        if (!entryIds.has(categoryId)) entryIds.set(categoryId, new Set());
+        entryIds.get(categoryId)!.add(je.journalEntryId);
 
         if (categoryId === 'mileage') {
-          const description = normalize(line.description);
+          const description = normalize(lineDescription);
           const match = description.match(/(\d+)\s*km/);
           if (match) mileageKilometers += Number(match[1]);
           if (description.includes('tilhenger')) trailerTrips += 1;
@@ -218,7 +288,7 @@ export async function getFikenExpenseSummary(): Promise<FikenExpenseSummary> {
     for (const category of categories) {
       category.net = Math.round(category.net * 100) / 100;
       category.gross = Math.round(category.gross * 100) / 100;
-      category.entries = purchaseIds.get(category.id)?.size ?? 0;
+      category.entries = entryIds.get(category.id)?.size ?? 0;
       if (category.id === 'mileage') {
         category.used = category.entries;
         category.secondary = `${mileageKilometers.toLocaleString('ru-RU')} км · с прицепом отмечено ${trailerTrips}`;
@@ -232,7 +302,7 @@ export async function getFikenExpenseSummary(): Promise<FikenExpenseSummary> {
       totalNet: Math.round(totalNet * 100) / 100,
       totalGross: Math.round(totalGross * 100) / 100,
       unclassifiedNet: Math.round(unclassifiedNet * 100) / 100,
-      unclassifiedEntries: unclassifiedPurchaseIds.size,
+      unclassifiedEntries: unclassifiedIds.size,
     };
   } catch {
     return {
